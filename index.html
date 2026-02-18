@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- 
+    Diamond Studio
+    Optimized for Performance & SEO
+    Author: Chris Pirillo
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diamond Studio | 3D Gemstone Visualization & Analysis</title>
+  
+  <!-- SEO & Metadata -->
+  <meta name="description" content="A professional-grade physically based rendering (PBR) tool for gemological analysis. Visualize diamond cuts, clarity, color, and optical physics in real-time 3D.">
+  <meta name="keywords" content="diamond studio, 3d diamond, gemology tool, pbr rendering, diamond cut analysis, sparkling diamond webgl, three.js diamond, gemstone visualization">
+  <meta name="author" content="Chris Pirillo">
+  <link rel="canonical" href="https://pirillo.com/arcade/diamond-studio.html">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pirillo.com/arcade/diamond-studio.html">
+  <meta property="og:title" content="Diamond Studio | 3D Gemstone Visualization">
+  <meta property="og:description" content="Professional real-time 3D diamond rendering tool. Analyze cuts, physics, and light performance.">
+  <meta property="og:image" content="https://pirillo.com/arcade/images/diamond-studio.png">
+  <meta property="og:site_name" content="Pirillo Arcade">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@ChrisPirillo">
+  <meta name="twitter:creator" content="@ChrisPirillo">
+  <meta name="twitter:title" content="Diamond Studio">
+  <meta name="twitter:description" content="Professional real-time 3D diamond rendering tool. Analyze cuts, physics, and light performance.">
+  <meta name="twitter:image" content="https://pirillo.com/arcade/images/diamond-studio.png">
+
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1CQ4D3VQ3L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-1CQ4D3VQ3L');
+  </script>
+
+  <!-- Performance: Resource Hints -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://esm.sh">
+
+  <!-- Typography -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Diamond Studio",
+    "url": "https://pirillo.com/arcade/diamond-studio.html",
+    "description": "A professional-grade physically based rendering (PBR) tool for gemological analysis.",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Web",
+    "author": {
+      "@type": "Person",
+      "name": "Chris Pirillo",
+      "url": "https://chris.pirillo.com/"
+    },
+    "image": "https://pirillo.com/arcade/images/diamond-studio.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-dark: #050505;
+      --bg-card: #111111;
+      --border: #222222;
+      --text: #e0e0e0;
+      --text-dim: #808080;
+      --accent: #d4af37;
+      --accent-dim: #5a4a1b;
+      --warning: #ff6b35;
+    }
+    
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-dark);
+      color: var(--text);
+      overflow: hidden;
+      font-size: 11px;
+      user-select: none; /* Disable text selection globally */
+      -webkit-user-select: none;
+    }
+    
+    #app {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      height: 100vh;
+      position: relative;
+    }
+    
+    /* CONTROL PANEL */
+    #controls {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px;
+      z-index: 20;
+    }
+    
+    #controls::-webkit-scrollbar { width: 8px; }
+    #controls::-webkit-scrollbar-track { background: var(--bg-dark); }
+    #controls::-webkit-scrollbar-thumb { background: var(--accent-dim); border-radius: 4px; }
+    
+    .header {
+      margin-bottom: 30px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+    
+    .help-icon {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--text-dim);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .help-icon:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(212, 175, 55, 0.1);
+    }
+    
+    .section {
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .section-header {
+      background: rgba(212, 175, 55, 0.05);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    
+    .section-header:hover {
+      background: rgba(212, 175, 55, 0.1);
+    }
+    
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+    
+    .section-count {
+      font-size: 9px;
+      color: var(--accent);
+    }
+    
+    .section-body {
+      padding: 14px;
+      background: var(--bg-card);
+    }
+    
+    .section-body.collapsed {
+      display: none;
+    }
+    
+    .control {
+      margin-bottom: 16px;
+    }
+    
+    .control:last-child {
+      margin-bottom: 0;
+    }
+    
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 10px;
+    }
+    
+    .label-text { color: var(--text-dim); }
+    .label-value { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+    
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      outline: none;
+      border-radius: 2px;
+      -webkit-appearance: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      cursor: pointer;
+      border-radius: 50%;
+      transition: all 0.2s;
+      box-shadow: 0 0 5px rgba(0,0,0,0.5);
+    }
+    
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #fff;
+      transform: scale(1.2);
+    }
+    
+    select {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    
+    select:focus { outline: none; border-color: var(--accent); }
+    
+    .toggle-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+      gap: 6px;
+    }
+    
+    .toggle-btn {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 9px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+    }
+    
+    .toggle-btn:hover { border-color: var(--accent); color: var(--text); }
+    .toggle-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+    
+    .action-btn {
+        width: 100%;
+        background: var(--accent-dim);
+        color: white;
+        border: 1px solid var(--accent);
+        padding: 10px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        text-transform: uppercase;
+        font-size: 10px;
+        letter-spacing: 1px;
+        transition: all 0.2s;
+    }
+    
+    .action-btn:hover {
+        background: var(--accent);
+        color: black;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    
+    .color-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 2px;
+    }
+    
+    .color-swatch:hover { transform: scale(1.1); border-color: var(--accent); }
+    
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--bg-dark);
+      cursor: pointer;
+      border-radius: 3px;
+    }
+    
+    #viewer { position: relative; background: #000; overflow: hidden; }
+    #canvas { width: 100%; height: 100%; display: block; }
+    
+    /* MOBILE TOGGLE */
+    #mobile-menu-btn {
+      display: none;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      width: 40px;
+      height: 40px;
+      background: rgba(0,0,0,0.5);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    /* RESPONSIVE LAYOUT */
+    @media (max-width: 768px) {
+      #app { grid-template-columns: 1fr; }
+      #controls {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%; /* Or narrower if you want to see canvas behind */
+        max-width: 420px;
+        height: 100%;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease-in-out;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+      }
+      #controls.active {
+        transform: translateX(0);
+      }
+      #mobile-menu-btn {
+        display: flex;
+      }
+    }
+    
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+    
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      width: 400px;
+      max-width: 90%;
+      padding: 30px;
+      border-radius: 4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--accent);
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    
+    .modal-body {
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    
+    .modal-links {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .modal-link {
+      display: block;
+      color: var(--text-dim);
+      text-decoration: none;
+      padding: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: all 0.2s;
+      background: rgba(255,255,255,0.05);
+    }
+    
+    .modal-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(212, 175, 55, 0.1);
+    }
+    
+    .modal-close {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid var(--text-dim);
+      color: var(--text-dim);
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+    
+    .modal-close:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+  
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.163.0",
+        "three/addons/": "https://esm.sh/three@0.163.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- MOBILE TOGGLE -->
+    <div id="mobile-menu-btn" role="button" aria-label="Toggle Menu">≡</div>
+
+    <!-- SEMANTIC: aside for sidebar controls -->
+    <aside id="controls">
+      <!-- SEMANTIC: header for title area -->
+      <header class="header">
+        <h1>Diamond Studio</h1>
+        <div class="help-icon" id="btn-help" title="About & Help" role="button" tabindex="0">?</div>
+      </header>
+      
+      <!-- SYSTEM ACTIONS -->
+      <section class="section">
+        <div class="section-header" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="true">
+          <span class="section-title">System & Export</span>
+        </div>
+        <div class="section-body">
+            <button class="action-btn" id="btn-randomize">Randomize All</button>
+            <button class="action-btn" id="btn-export-settings">Export Settings</button>
+            <button class="action-btn" id="btn-import-settings">Import Settings</button>
+            <input type="file" id="file-import" style="display: none" accept=".json" aria-label="Import Settings File">
+            <button class="action-btn" id="btn-capture">Capture 4K Image</button>
+        </div>
+      </section>
+
+      <!-- SHAPE & CUT -->
+      <section class="section">
+        <div class="section-header" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="true">
+          <span class="section-title">Shape & Geometry</span>
+          <span class="section-count">9 params</span>
+        </div>
+        <div class="section-body">
+          <div class="control">
+            <label class="control-label" for="cut"><span class="label-text">Cut Style</span></label>
+            <select id="cut">
+              <option value="Round">Round Brilliant</option>
+              <option value="Princess">Princess</option>
+              <option value="Cushion">Cushion</option>
+              <option value="Emerald">Emerald</option>
+              <option value="Asscher">Asscher</option>
+              <option value="Oval">Oval</option>
+              <option value="Marquise">Marquise</option>
+              <option value="Pear">Pear</option>
+              <option value="Heart">Heart</option>
+              <option value="Radiant">Radiant</option>
+              <option value="Trilliant">Trilliant</option>
+              <option value="Baguette">Baguette</option>
+            </select>
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Facet Density (Res)</span><span class="label-value" id="v-geom">64</span></div>
+            <input type="range" id="geom-detail" min="24" max="128" step="4" value="64" aria-label="Facet Density">
+          </div>
+          <div class="control" id="ratio-ctrl">
+            <div class="control-label"><span class="label-text">Length/Width Ratio</span><span class="label-value" id="v-ratio">1.50</span></div>
+            <input type="range" id="ratio" min="1.0" max="2.5" step="0.01" value="1.5" aria-label="Length Width Ratio">
+          </div>
+          
+          <div class="control">
+            <div class="control-label"><span class="label-text">Table %</span><span class="label-value" id="v-table">58</span></div>
+            <input type="range" id="table" min="50" max="70" step="0.5" value="58" aria-label="Table Percentage">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Total Depth %</span><span class="label-value" id="v-depth">61.5</span></div>
+            <input type="range" id="depth" min="55" max="70" step="0.1" value="61.5" aria-label="Total Depth Percentage">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Crown Angle °</span><span class="label-value" id="v-crown">34.5</span></div>
+            <input type="range" id="crown" min="20" max="42" step="0.5" value="34.5" aria-label="Crown Angle">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Pavilion Angle °</span><span class="label-value" id="v-pavilion">40.8</span></div>
+            <input type="range" id="pavilion" min="38" max="44" step="0.1" value="40.8" aria-label="Pavilion Angle">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Girdle Thickness</span><span class="label-value" id="v-girdle">3.0</span></div>
+            <input type="range" id="girdle" min="0.5" max="6" step="0.1" value="3.0" aria-label="Girdle Thickness">
+          </div>
+        </div>
+      </section>
+      
+      <!-- OPTICAL PHYSICS -->
+      <section class="section">
+        <div class="section-header" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="true">
+          <span class="section-title">Physics & Brilliance</span>
+          <span class="section-count">12 params</span>
+        </div>
+        <div class="section-body">
+          <div class="control">
+            <div class="control-label"><span class="label-text">Refractive Index (IOR)</span><span class="label-value" id="v-ior">2.417</span></div>
+            <input type="range" id="ior" min="1.5" max="3.0" step="0.001" value="2.417" aria-label="Refractive Index">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Dispersion (Fire)</span><span class="label-value" id="v-dispersion">0.08</span></div>
+            <input type="range" id="dispersion" min="0" max="0.2" step="0.001" value="0.08" aria-label="Dispersion">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Transmission</span><span class="label-value" id="v-transmission">1.0</span></div>
+            <input type="range" id="transmission" min="0.8" max="1.0" step="0.01" value="1.0" aria-label="Transmission">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Volume Absorption</span><span class="label-value" id="v-thickness">0.5</span></div>
+            <input type="range" id="thickness" min="0.0" max="3.0" step="0.1" value="0.5" aria-label="Volume Absorption">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Attenuation Distance</span><span class="label-value" id="v-atten-dist">10.0</span></div>
+            <input type="range" id="atten-dist" min="0.1" max="20" step="0.1" value="10.0" aria-label="Attenuation Distance">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Surface Roughness</span><span class="label-value" id="v-roughness">0.00</span></div>
+            <input type="range" id="roughness" min="0" max="0.5" step="0.01" value="0" aria-label="Surface Roughness">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Clearcoat</span><span class="label-value" id="v-clearcoat">1.00</span></div>
+            <input type="range" id="clearcoat" min="0" max="1" step="0.01" value="1" aria-label="Clearcoat">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Reflectivity</span><span class="label-value" id="v-reflectivity">1.00</span></div>
+            <input type="range" id="reflectivity" min="0" max="1" step="0.01" value="1" aria-label="Reflectivity">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Sheen</span><span class="label-value" id="v-sheen">0.0</span></div>
+            <input type="range" id="sheen" min="0" max="1" step="0.01" value="0.0" aria-label="Sheen">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Specular Intensity</span><span class="label-value" id="v-specular">2.0</span></div>
+            <input type="range" id="specular" min="0" max="4" step="0.1" value="2.0" aria-label="Specular Intensity">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Iridescence</span><span class="label-value" id="v-iridescence">0.0</span></div>
+            <input type="range" id="iridescence" min="0" max="1" step="0.01" value="0" aria-label="Iridescence">
+          </div>
+        </div>
+      </section>
+      
+      <!-- COLOR -->
+      <section class="section">
+        <div class="section-header" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="true">
+          <span class="section-title">Color Grading</span>
+          <span class="section-count">8 params</span>
+        </div>
+        <div class="section-body">
+          <div class="control">
+            <label class="control-label" for="body-color"><span class="label-text">Body Color</span></label>
+            <input type="color" id="body-color" value="#ffffff">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Presets</span></div>
+            <div class="color-grid">
+              <div class="color-swatch" style="background: #ffffff" data-color="#ffffff" title="D (Colorless)" role="button" aria-label="Color Preset D"></div>
+              <div class="color-swatch" style="background: #fffef8" data-color="#fffef8" title="E-F" role="button" aria-label="Color Preset E-F"></div>
+              <div class="color-swatch" style="background: #fffbf0" data-color="#fffbf0" title="G-H" role="button" aria-label="Color Preset G-H"></div>
+              <div class="color-swatch" style="background: #fff8e8" data-color="#fff8e8" title="I-J" role="button" aria-label="Color Preset I-J"></div>
+              <div class="color-swatch" style="background: #fff3d8" data-color="#fff3d8" title="K-M" role="button" aria-label="Color Preset K-M"></div>
+              <div class="color-swatch" style="background: #ffecc0" data-color="#ffecc0" title="N-R" role="button" aria-label="Color Preset N-R"></div>
+              <div class="color-swatch" style="background: #ffe4e4" data-color="#ffe4e4" title="Pink" role="button" aria-label="Color Preset Pink"></div>
+              <div class="color-swatch" style="background: #e4f4ff" data-color="#e4f4ff" title="Blue" role="button" aria-label="Color Preset Blue"></div>
+              <div class="color-swatch" style="background: #fff4cc" data-color="#fff4cc" title="Yellow" role="button" aria-label="Color Preset Yellow"></div>
+              <div class="color-swatch" style="background: #e8ffe8" data-color="#e8ffe8" title="Green" role="button" aria-label="Color Preset Green"></div>
+              <div class="color-swatch" style="background: #f0e4ff" data-color="#f0e4ff" title="Purple" role="button" aria-label="Color Preset Purple"></div>
+              <div class="color-swatch" style="background: #ffe8d0" data-color="#ffe8d0" title="Cognac" role="button" aria-label="Color Preset Cognac"></div>
+            </div>
+          </div>
+          <div class="control">
+            <label class="control-label" for="atten-color"><span class="label-text">Attenuation Color</span></label>
+            <input type="color" id="atten-color" value="#ffffff">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Emissive</span><span class="label-value" id="v-emissive">0.0</span></div>
+            <input type="range" id="emissive" min="0" max="1" step="0.01" value="0" aria-label="Emissive Intensity">
+          </div>
+          <div class="control">
+            <label class="control-label" for="emissive-color"><span class="label-text">Emissive Color</span></label>
+            <input type="color" id="emissive-color" value="#ffffff">
+          </div>
+          <div class="control">
+            <label class="control-label" for="sheen-color"><span class="label-text">Sheen Color</span></label>
+            <input type="color" id="sheen-color" value="#ffffff">
+          </div>
+          <div class="control">
+            <label class="control-label" for="specular-color"><span class="label-text">Specular Color</span></label>
+            <input type="color" id="specular-color" value="#ffffff">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Iridescence IOR</span><span class="label-value" id="v-irid-ior">1.3</span></div>
+            <input type="range" id="irid-ior" min="1.0" max="2.333" step="0.001" value="1.3" aria-label="Iridescence IOR">
+          </div>
+        </div>
+      </section>
+      
+      <!-- CLARITY & INCLUSIONS -->
+      <section class="section">
+        <div class="section-header" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="true">
+          <span class="section-title">Clarity & Inclusions</span>
+          <span class="section-count">7 params</span>
+        </div>
+        <div class="section-body">
+          <div class="control">
+            <label class="control-label" for="clarity-grade"><span class="label-text">Clarity Grade</span></label>
+            <select id="clarity-grade">
+              <option value="FL">FL (Flawless)</option>
+              <option value="IF">IF (Internally Flawless)</option>
+              <option value="VVS1">VVS1</option>
+              <option value="VVS2">VVS2</option>
+              <option value="VS1">VS1</option>
+              <option value="VS2" selected>VS2</option>
+              <option value="SI1">SI1</option>
+              <option value="SI2">SI2</option>
+              <option value="I1">I1</option>
+              <option value="I2">I2</option>
+              <option value="I3">I3</option>
+            </select>
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Show Inclusions</span></div>
+            <div class="toggle-group">
+              <button class="toggle-btn" id="incl-off">Hide</button>
+              <button class="toggle-btn active" id="incl-on">Show</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Inclusion Count</span><span class="label-value" id="v-incl-count">25</span></div>
+            <input type="range" id="incl-count" min="0" max="200" step="5" value="25" aria-label="Inclusion Count">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Inclusion Size</span><span class="label-value" id="v-incl-size">0.002</span></div>
+            <input type="range" id="incl-size" min="0.0005" max="0.005" step="0.0001" value="0.002" aria-label="Inclusion Size">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Opacity/Darkness</span><span class="label-value" id="v-incl-opacity">0.8</span></div>
+            <input type="range" id="incl-opacity" min="0.1" max="1" step="0.05" value="0.8" aria-label="Inclusion Opacity">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Distribution Spread</span><span class="label-value" id="v-incl-spread">0.35</span></div>
+            <input type="range" id="incl-spread" min="0.1" max="0.8" step="0.05" value="0.35" aria-label="Inclusion Spread">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Inclusion Type</span></div>
+            <div class="toggle-group">
+              <button class="toggle-btn" id="incl-type-crystal">Crystal</button>
+              <button class="toggle-btn active" id="incl-type-carbon">Carbon</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- LIGHTING & ENVIRONMENT -->
+      <section class="section">
+        <div class="section-header" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="true">
+          <span class="section-title">Showroom Lighting</span>
+          <span class="section-count">10 params</span>
+        </div>
+        <div class="section-body">
+          <div class="control">
+            <div class="control-label"><span class="label-text">Spotlight Intensity</span><span class="label-value" id="v-light">2.0</span></div>
+            <input type="range" id="light-intensity" min="0.5" max="5.0" step="0.1" value="2.0" aria-label="Spotlight Intensity">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Ambient Fill</span><span class="label-value" id="v-ambient">0.1</span></div>
+            <input type="range" id="ambient" min="0" max="1" step="0.05" value="0.1" aria-label="Ambient Fill">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Env Map Brightness</span><span class="label-value" id="v-env-map">2.5</span></div>
+            <input type="range" id="env-map" min="0" max="5" step="0.1" value="2.5" aria-label="Environment Map Brightness">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Light Temp K</span><span class="label-value" id="v-temp">5500</span></div>
+            <input type="range" id="light-temp" min="2000" max="12000" step="100" value="5500" aria-label="Light Temperature">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Light Height</span><span class="label-value" id="v-light-height">8</span></div>
+            <input type="range" id="light-height" min="6" max="15" step="0.5" value="8" aria-label="Light Height">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Environment Lights</span><span class="label-value" id="v-env-count">300</span></div>
+            <input type="range" id="env-count" min="10" max="300" step="5" value="300" aria-label="Environment Light Count">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Light Size (Sharpness)</span><span class="label-value" id="v-env-size">2.61</span></div>
+            <input type="range" id="env-size" min="0.01" max="20.0" step="0.1" value="2.61" aria-label="Light Size">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Exposure</span><span class="label-value" id="v-exposure">2.4</span></div>
+            <input type="range" id="exposure" min="0.1" max="10.0" step="0.1" value="2.4" aria-label="Exposure">
+          </div>
+        </div>
+      </section>
+      
+      <!-- RENDERING & PERFORMANCE -->
+      <section class="section">
+        <div class="section-header" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="true">
+          <span class="section-title">Rendering</span>
+          <span class="section-count">7 params</span>
+        </div>
+        <div class="section-body">
+          <div class="control">
+            <div class="control-label"><span class="label-text">Auto-Rotate</span></div>
+            <div class="toggle-group">
+              <button class="toggle-btn" id="rotate-off">Off</button>
+              <button class="toggle-btn active" id="rotate-on">On</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Rotation Speed</span><span class="label-value" id="v-rot-speed">0.2</span></div>
+            <input type="range" id="rot-speed" min="0.05" max="2" step="0.05" value="0.2" aria-label="Rotation Speed">
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Flat Shading</span></div>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="flat-on">On</button>
+              <button class="toggle-btn" id="flat-off">Off</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Shadow Quality</span></div>
+            <div class="toggle-group">
+              <button class="toggle-btn" id="shadow-off">Off</button>
+              <button class="toggle-btn active" id="shadow-on">On</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Anti-Aliasing</span></div>
+            <div class="toggle-group">
+              <button class="toggle-btn" id="aa-off">Off</button>
+              <button class="toggle-btn active" id="aa-on">On</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="control-label"><span class="label-text">Pixel Ratio</span></div>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="pr-1">1x</button>
+              <button class="toggle-btn" id="pr-2">2x</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+    
+    <!-- SEMANTIC: main for primary content -->
+    <main id="viewer">
+      <canvas id="canvas" aria-label="3D Diamond Render Viewport" role="img"></canvas>
+      <!-- Info boxes removed -->
+    </main>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-overlay" id="help-modal">
+    <div class="modal-content">
+      <div class="modal-title">Diamond Studio Help</div>
+      <div class="modal-body">
+        <p>Welcome to Diamond Studio, a professional-grade physically based rendering (PBR) tool for gemological analysis.</p>
+        <p>Adjust the parameters on the left to modify the diamond's cut, optical properties, and environment.</p>
+        <p><strong>Controls:</strong></p>
+        <ul>
+          <li>Left Click + Drag: Rotate Camera</li>
+          <li>Right Click + Drag / Two Finger Touch: Pan</li>
+          <li>Scroll: Zoom</li>
+        </ul>
+        <div class="modal-links">
+          <a href="https://pirillo.com/arcade/" class="modal-link" target="_blank" rel="noopener">More Apps</a>
+          <a href="https://chris.pirillo.com/" class="modal-link" target="_blank" rel="noopener">Follow Chris</a>
+          <a href="https://ctrlaltcreate.live/" class="modal-link" target="_blank" rel="noopener">Learn More</a>
+        </div>
+        <button class="modal-close" id="btn-close-modal">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ═══════════════════════════════════════════════════════════════
+    // UI MANAGEMENT
+    // ═══════════════════════════════════════════════════════════════
+
+    window.toggleSection = function(header) {
+      const body = header.nextElementSibling;
+      body.classList.toggle('collapsed');
+    };
+
+    const updateValue = (id, value, decimals = 2) => {
+      const el = document.getElementById('v-' + id);
+      if (el) el.textContent = parseFloat(value).toFixed(decimals);
+    };
+
+    // Mobile Menu
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const controlsPanel = document.getElementById('controls');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+      controlsPanel.classList.toggle('active');
+    });
+
+    // ═══════════════════════════════════════════════════════════════
+    // DIAMOND GEOMETRY 
+    // ═══════════════════════════════════════════════════════════════
+
+    const getShapeFunction = (type, ratio = 1.0) => {
+      return (angle) => {
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        const absC = Math.abs(c);
+        const absS = Math.abs(s);
+        switch (type) {
+          case 'Round': return 1;
+          case 'Princess': return 1 / Math.max(absC, absS);
+          case 'Cushion': return 1 / Math.pow(Math.pow(absC, 4) + Math.pow(absS, 4), 0.25);
+          case 'Radiant': return Math.min(1 / Math.max(absC, absS), 1.2);
+          case 'Emerald': 
+          case 'Asscher': 
+          case 'Baguette':
+            const h = type === 'Asscher' ? 1 : (1/ratio);
+            const rect = 1 / Math.max(Math.abs(c), Math.abs(s/h));
+            return type === 'Baguette' ? rect : Math.min(rect, 1.3);
+          case 'Oval': return 1 / Math.sqrt((c*c) + (s*s)/(ratio*ratio));
+          case 'Marquise': return 1 / Math.sqrt((c*c) + (s*s)/(ratio*ratio*4));
+          case 'Pear': 
+            const scaleY = Math.sin(angle) > 0 ? 1 : 2.2;
+            return 1 / Math.sqrt((c*c) + (s*s)/(scaleY));
+          case 'Heart':
+            const x = 16 * Math.pow(Math.sin(angle), 3);
+            const y = 13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle);
+            return Math.sqrt(x*x + y*y) / 16;
+          case 'Trilliant': return 1 / (Math.sin(angle + Math.PI/6) + Math.cos(angle + Math.PI/6));
+          default: return 1;
+        }
+      };
+    };
+
+    const createDiamondGeometry = (config, segments) => {
+      const { shape, ratio, depth, table, crownHeight, girdleThick } = config;
+      const vertices = [];
+      const pushFace = (a, b, c) => vertices.push(...a, ...b, ...c);
+
+      if (['Emerald', 'Asscher', 'Baguette'].includes(shape)) segments = Math.floor(segments * 0.5);
+      
+      const shapeFn = getShapeFunction(shape, ratio);
+      const topY = crownHeight + (girdleThick/2);
+      const botY = -depth - (girdleThick/2);
+      const gTopY = girdleThick/2;
+      const gBotY = -girdleThick/2;
+
+      // Helper to generate the profile
+      const getProfile = (th) => {
+        const r = shapeFn(th);
+        return {
+          top: [Math.cos(th)*r*table, topY, Math.sin(th)*r*table],
+          girdleTop: [Math.cos(th)*r, gTopY, Math.sin(th)*r],
+          girdleBot: [Math.cos(th)*r, gBotY, Math.sin(th)*r],
+          bottom: [0, botY, 0]
+        };
+      };
+
+      if (['Emerald', 'Asscher', 'Baguette'].includes(shape)) {
+        // Step cut logic
+        const steps = 4;
+        for (let s = 0; s < steps; s++) {
+          const t1 = s / steps; const t2 = (s + 1) / steps;
+          const ts = table + (1-table) * t1; const tsNext = table + (1-table) * t2;
+          const h1 = topY - (crownHeight * t1); const h2 = topY - (crownHeight * t2);
+          for (let i = 0; i < segments; i++) {
+            const th = (i/segments)*Math.PI*2; const thN = ((i+1)/segments)*Math.PI*2;
+            const r = shapeFn(th); const rN = shapeFn(thN);
+            const p1 = [Math.cos(th)*r*ts, h1, Math.sin(th)*r*ts];
+            const p2 = [Math.cos(thN)*rN*ts, h1, Math.sin(thN)*rN*ts];
+            const p3 = [Math.cos(thN)*rN*tsNext, h2, Math.sin(thN)*rN*tsNext];
+            const p4 = [Math.cos(th)*r*tsNext, h2, Math.sin(th)*r*tsNext];
+            pushFace(p1, p4, p2); pushFace(p2, p4, p3);
+          }
+        }
+        // Girdle & Pavilion for Step cuts
+        for(let i=0; i<segments; i++) {
+          const th = (i/segments)*Math.PI*2; const thN = ((i+1)/segments)*Math.PI*2;
+          const r = shapeFn(th); const rN = shapeFn(thN);
+          pushFace([Math.cos(th)*r, gTopY, Math.sin(th)*r], [Math.cos(th)*r, gBotY, Math.sin(th)*r], [Math.cos(thN)*rN, gTopY, Math.sin(thN)*rN]);
+          pushFace([Math.cos(thN)*rN, gTopY, Math.sin(thN)*rN], [Math.cos(th)*r, gBotY, Math.sin(th)*r], [Math.cos(thN)*rN, gBotY, Math.sin(thN)*rN]);
+          pushFace([Math.cos(th)*r, gBotY, Math.sin(th)*r], [Math.cos(thN)*rN, gBotY, Math.sin(thN)*rN], [0, botY, 0]);
+        }
+      } else {
+        // Brilliant cut logic
+        const pTableCenter = [0, topY, 0];
+        for (let i = 0; i < segments; i++) {
+          const th = (i/segments)*Math.PI*2; const thN = ((i+1)/segments)*Math.PI*2;
+          const p = getProfile(th);
+          const pN = getProfile(thN);
+          
+          // Table
+          pushFace(pTableCenter, p.top, pN.top);
+          // Crown
+          pushFace(p.top, p.girdleTop, pN.top); pushFace(pN.top, p.girdleTop, pN.girdleTop);
+          // Girdle
+          pushFace(p.girdleTop, p.girdleBot, pN.girdleTop); pushFace(pN.girdleTop, p.girdleBot, pN.girdleBot);
+          // Pavilion
+          pushFace(p.girdleBot, pN.girdleBot, p.bottom);
+        }
+      }
+      
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geom.computeVertexNormals();
+      return geom;
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // INCLUSIONS (3D Crystals)
+    // ═══════════════════════════════════════════════════════════════
+
+    const createInclusions = (count, size, spread, carat, type, shapeFn, ratio) => {
+      // Create a single geometry to instance
+      let baseGeom;
+      if (type === 'crystal') {
+        baseGeom = new THREE.OctahedronGeometry(1, 0); // Crystal shape
+      } else {
+        baseGeom = new THREE.DodecahedronGeometry(1, 0); // Irregular carbon spot
+      }
+
+      const material = new THREE.MeshStandardMaterial({
+        color: type === 'carbon' ? 0x000000 : 0xffffff,
+        roughness: 0.9,
+        metalness: 0.1,
+        transparent: false // Solid objects inside
+      });
+
+      const mesh = new THREE.InstancedMesh(baseGeom, material, count);
+      const dummy = new THREE.Object3D();
+      
+      const maxSpread = spread * carat * 0.5; // Scale spread with stone size
+      let validCount = 0;
+
+      for (let i = 0; i < count; i++) {
+        // Rejection sampling to keep inclusions INSIDE the diamond volume
+        let x, y, z, inside = false;
+        let attempts = 0;
+        
+        while (!inside && attempts < 20) {
+          x = (Math.random() - 0.5) * 2;
+          y = (Math.random() - 0.5) * 2;
+          z = (Math.random() - 0.5) * 2;
+          
+          // Basic bounds check (cylinder/sphere approximation)
+          const angle = Math.atan2(z, x);
+          const radiusAtAngle = shapeFn(angle);
+          const radius = Math.sqrt(x*x + z*z);
+          
+          // Height check (simple approximation based on typical depth)
+          if (y > -0.8 && y < 0.3 && radius < radiusAtAngle * 0.8) {
+            inside = true;
+          }
+          attempts++;
+        }
+
+        if (inside) {
+          dummy.position.set(x * maxSpread, y * maxSpread * 0.8, z * maxSpread);
+          
+          // Randomize rotation
+          dummy.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+          
+          // Randomize scale
+          const s = size * (0.5 + Math.random());
+          dummy.scale.set(s, s, s);
+          
+          dummy.updateMatrix();
+          mesh.setMatrixAt(validCount, dummy.matrix);
+          validCount++;
+        }
+      }
+      
+      mesh.count = validCount;
+      mesh.instanceMatrix.needsUpdate = true;
+      return mesh;
+    };
+
+    const kelvinToRGB = (kelvin) => {
+      const temp = kelvin / 100;
+      let r, g, b;
+      if (temp <= 66) {
+        r = 255;
+        g = Math.max(0, Math.min(255, 99.4708025861 * Math.log(temp) - 161.1195681661));
+      } else {
+        r = Math.max(0, Math.min(255, 329.698727446 * Math.pow(temp - 60, -0.1332047592)));
+        g = Math.max(0, Math.min(255, 288.1221695283 * Math.pow(temp - 60, -0.0755148492)));
+      }
+      if (temp >= 66) b = 255;
+      else if (temp <= 19) b = 0;
+      else b = Math.max(0, Math.min(255, 138.5177312231 * Math.log(temp - 10) - 305.0447927307));
+      return new THREE.Color(r / 255, g / 255, b / 255);
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // SCENE SETUP
+    // ═══════════════════════════════════════════════════════════════
+
+    const canvas = document.getElementById('canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000); // Always black
+    
+    const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+    camera.position.set(0, 1.2, 4);
+
+    // Preserve Drawing Buffer allows for screenshot capture
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    renderer.setPixelRatio(1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    
+    let currentEnvMap = null;
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.enablePan = true; // Enabled panning
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.2;
+    controls.minDistance = 2;
+    controls.maxDistance = 15;
+    controls.target.set(0, -0.3, 0);
+
+    // STATE - All parameters with USER DEFAULTS
+    const state = {
+      cut: "Round",
+      ratio: 1.5,
+      carat: 1.5,
+      table: 0.58,
+      depth: 0.615,
+      crown: 34.5,
+      pavilion: 40.8,
+      girdle: 0.03,
+      geomDetail: 64,
+      ior: 2.417,
+      dispersion: 0.08,
+      transmission: 1,
+      thickness: 0.5,
+      attenDist: 10,
+      roughness: 0,
+      clearcoat: 1,
+      reflectivity: 1,
+      sheen: 0,
+      specular: 2,
+      iridescence: 0,
+      bodyColor: "#ffffff",
+      attenColor: "#ffffff",
+      emissive: 0,
+      emissiveColor: "#ffffff",
+      sheenColor: "#ffffff",
+      specularColor: "#ffffff",
+      iridIOR: 1.3,
+      clarityGrade: "VS2",
+      showInclusions: true,
+      inclCount: 25,
+      inclSize: 0.002,
+      inclOpacity: 0.8,
+      inclSpread: 0.35,
+      inclType: "carbon",
+      lightIntensity: 2,
+      ambientIntensity: 0.1,
+      envMapIntensity: 2.5,
+      lightTemp: 5500,
+      lightHeight: 8,
+      envCount: 300,
+      envSize: 2.61,
+      exposure: 2.4,
+      background: "#000000",
+      autoRotate: true,
+      rotSpeed: 0.2,
+      flatShading: true
+    };
+
+    let diamond = null;
+    let inclusions = null;
+    let lights = [];
+
+    // ═══════════════════════════════════════════════════════════════
+    // GENERATIVE "JEWELRY STORE" ENVIRONMENT - 360 Degree
+    // ═══════════════════════════════════════════════════════════════
+
+    const createEnvironment = () => {
+      const count = state.envCount;
+      const sizeBase = state.envSize; // Lower is sharper (small radius), Higher is softer (large radius)
+      
+      const texWidth = 2048; 
+      const texHeight = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = texWidth;
+      canvas.height = texHeight;
+      const ctx = canvas.getContext('2d');
+      
+      // 1. Pitch Black Background
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, texWidth, texHeight);
+      
+      // 2. Additive Lighting
+      ctx.globalCompositeOperation = 'screen'; 
+
+      const drawSpot = (x, y, r, intensity) => {
+          const radius = Math.max(1, r * sizeBase); 
+          
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+          grad.addColorStop(0, `rgba(255,255,255, ${Math.min(1, intensity)})`);
+          grad.addColorStop(0.1, `rgba(255,255,255, ${Math.min(1, intensity * 0.8)})`); 
+          grad.addColorStop(0.5, `rgba(200,220,255, ${Math.min(1, intensity * 0.2)})`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+      };
+
+      // A. Overhead Track Lighting (Top Strip)
+      for(let i=0; i<8; i++) {
+        const x = (texWidth * 0.1) + (Math.random() * texWidth * 0.8);
+        const y = texHeight * (0.1 + Math.random() * 0.15); 
+        const s = 30 * (0.8 + Math.random());
+        drawSpot(x, y, s, 3.0); 
+      }
+
+      // B. 360 DEGREE IMMERSION - Full sphere coverage
+      for (let i = 0; i < count; i++) {
+        const u = Math.random(); 
+        const v = Math.random(); 
+
+        const x = u * texWidth;
+        const y = v * texHeight;
+
+        const s = 15 * (0.5 + Math.random()); 
+        drawSpot(x, y, s, 0.8);
+      }
+      
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      
+      if (currentEnvMap) {
+        currentEnvMap.dispose();
+      }
+      
+      const pmrem = pmremGenerator.fromEquirectangular(texture);
+      currentEnvMap = pmrem.texture;
+      
+      scene.environment = currentEnvMap; 
+      
+      // Always black
+      scene.background = new THREE.Color(0x000000);
+      document.getElementById('viewer').style.background = '#000000';
+      
+      texture.dispose();
+    };
+
+    // LIGHTING SETUP
+    const createLights = () => {
+      lights.forEach(l => scene.remove(l));
+      lights = [];
+      
+      const tempColor = kelvinToRGB(state.lightTemp);
+      
+      const key = new THREE.SpotLight(tempColor, state.lightIntensity * 5, 50, Math.PI / 6, 0.5);
+      key.position.set(0, state.lightHeight, 0);
+      key.target.position.set(0, 0, 0);
+      key.castShadow = true;
+      key.shadow.bias = -0.0001;
+      scene.add(key);
+      scene.add(key.target);
+      lights.push(key);
+      
+      const rim1 = new THREE.SpotLight(0xddeeff, state.lightIntensity * 2);
+      rim1.position.set(5, 5, 5);
+      scene.add(rim1);
+      lights.push(rim1);
+
+      const ambient = new THREE.AmbientLight(0xffffff, state.ambientIntensity);
+      scene.add(ambient);
+      lights.push(ambient);
+    };
+
+    // DIAMOND UPDATE
+    const updateDiamond = () => {
+      if (diamond) scene.remove(diamond);
+      if (inclusions) scene.remove(inclusions);
+
+      const crownH = Math.tan((state.crown * Math.PI) / 180) * 0.5;
+      const pavilionD = Math.tan((state.pavilion * Math.PI) / 180) * 1.5;
+
+      const geometry = createDiamondGeometry({
+        shape: state.cut,
+        ratio: state.ratio,
+        depth: pavilionD,
+        table: state.table,
+        crownHeight: crownH,
+        girdleThick: state.girdle
+      }, state.geomDetail);
+
+      const material = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(state.bodyColor),
+        metalness: 0.0,
+        roughness: state.roughness,
+        transmission: state.transmission,
+        thickness: state.thickness,
+        attenuationDistance: state.attenDist, 
+        attenuationColor: new THREE.Color(state.attenColor),
+        ior: state.ior,
+        reflectivity: state.reflectivity,
+        clearcoat: state.clearcoat,
+        envMapIntensity: state.envMapIntensity, 
+        specularIntensity: state.specular,
+        
+        sheen: state.sheen,
+        sheenColor: new THREE.Color(state.sheenColor),
+        specularColor: new THREE.Color(state.specularColor),
+        emissive: new THREE.Color(state.emissiveColor),
+        emissiveIntensity: state.emissive,
+        iridescence: state.iridescence,
+        iridescenceIOR: state.iridIOR,
+        iridescenceThicknessRange: [100, 400],
+        
+        side: THREE.DoubleSide,
+        flatShading: state.flatShading
+      });
+      
+      if ('dispersion' in material) {
+          material.dispersion = state.dispersion;
+      }
+
+      diamond = new THREE.Mesh(geometry, material);
+      diamond.scale.setScalar(state.carat);
+      diamond.castShadow = true;
+      diamond.receiveShadow = true;
+      scene.add(diamond);
+
+      if (state.showInclusions && state.inclCount > 0) {
+        inclusions = createInclusions(
+          state.inclCount,
+          state.inclSize,
+          state.inclSpread,
+          state.carat,
+          state.inclType,
+          getShapeFunction(state.cut, state.ratio),
+          state.ratio
+        );
+        scene.add(inclusions);
+      }
+    };
+
+    // EXPORT / IMPORT LOGIC
+    window.downloadSettings = () => {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-CA'); // YYYY-MM-DD
+      const filename = `Diamond_${state.cut}_${state.carat}ct_${dateStr}.json`;
+      
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const downloadAnchorNode = document.createElement('a');
+      downloadAnchorNode.setAttribute("href", dataStr);
+      downloadAnchorNode.setAttribute("download", filename);
+      document.body.appendChild(downloadAnchorNode);
+      downloadAnchorNode.click();
+      downloadAnchorNode.remove();
+    };
+
+    window.uploadSettings = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const loadedState = JSON.parse(e.target.result);
+          Object.assign(state, loadedState);
+          
+          for (const [key, value] of Object.entries(state)) {
+             let input = document.getElementById(key);
+             if (!input) input = document.getElementById(key.replace(/([A-Z])/g, "-$1").toLowerCase());
+             
+             if (input) {
+                 if(input.type === 'checkbox') input.checked = value;
+                 else input.value = value;
+             }
+             updateValue(key.replace(/([A-Z])/g, "-$1").toLowerCase(), value);
+          }
+
+          createEnvironment();
+          createLights();
+          updateDiamond();
+          renderer.toneMappingExposure = state.exposure;
+          
+          alert("Settings loaded successfully!");
+        } catch (err) {
+          console.error(err);
+          alert("Invalid settings file.");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.captureImage = () => {
+      const originalSize = new THREE.Vector2();
+      renderer.getSize(originalSize);
+      renderer.setSize(3840, 2160);
+      camera.aspect = 3840 / 2160;
+      camera.updateProjectionMatrix();
+      
+      if (diamond) diamond.visible = true;
+      renderer.render(scene, camera);
+      
+      const dataURL = renderer.domElement.toDataURL("image/png");
+      const link = document.createElement('a');
+      link.download = `Diamond_Render_${state.cut}_4K.png`;
+      link.href = dataURL;
+      link.click();
+      
+      renderer.setSize(originalSize.x, originalSize.y);
+      camera.aspect = originalSize.x / originalSize.y;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+    };
+
+    // RANDOMIZER LOGIC
+    window.randomizeSettings = () => {
+        const rnd = (min, max) => Math.random() * (max - min) + min;
+        const rndInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const rndChoice = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const rndColor = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+
+        state.cut = rndChoice(['Round', 'Princess', 'Cushion', 'Emerald', 'Asscher', 'Oval', 'Marquise', 'Pear', 'Heart', 'Radiant', 'Trilliant', 'Baguette']);
+        state.ratio = rnd(1.0, 2.0);
+        // Removed carat randomization to preserve zoom/scale
+        
+        state.ior = rnd(1.5, 2.8);
+        state.dispersion = rnd(0.01, 0.15);
+        state.transmission = rnd(0.8, 1.0);
+        state.attenDist = rnd(1.0, 15.0);
+        
+        state.bodyColor = rnd() > 0.8 ? rndColor() : '#ffffff';
+        state.attenColor = rndColor();
+        state.specularColor = rndColor();
+        
+        state.clarityGrade = rndChoice(['FL', 'VVS1', 'VS1', 'SI1', 'I1']);
+        state.inclCount = rndInt(0, 50);
+        
+        state.lightIntensity = rnd(1.0, 4.0);
+        state.envMapIntensity = rnd(1.0, 4.0);
+        state.lightTemp = rnd(2500, 8000);
+        state.envCount = rndInt(20, 200);
+        state.envSize = rnd(0.5, 5.0);
+        
+        document.getElementById('cut').value = state.cut;
+        
+        ['ratio', 'ior', 'dispersion', 'transmission', 'atten-dist', 'light-intensity', 'env-map', 'light-temp', 'env-count', 'env-size'].forEach(id => {
+            const key = id.replace(/-([a-z])/g, g => g[1].toUpperCase());
+            let prop = key;
+            if(id === 'atten-dist') prop = 'attenDist';
+            if(id === 'env-map') prop = 'envMapIntensity';
+            if(id === 'light-temp') prop = 'lightTemp';
+            if(id === 'env-count') prop = 'envCount';
+            if(id === 'env-size') prop = 'envSize';
+            
+            const el = document.getElementById(id);
+            if(el) {
+                el.value = state[prop];
+                updateValue(id, state[prop]);
+            }
+        });
+        
+        ['body-color', 'atten-color', 'specular-color'].forEach(id => {
+             const prop = id.replace(/-([a-z])/g, g => g[1].toUpperCase());
+             const el = document.getElementById(id);
+             if(el) el.value = state[prop];
+        });
+
+        createEnvironment();
+        createLights();
+        updateDiamond();
+    };
+
+    // SYSTEM BINDINGS
+    document.getElementById('btn-export-settings').addEventListener('click', window.downloadSettings);
+    document.getElementById('btn-import-settings').addEventListener('click', () => document.getElementById('file-import').click());
+    document.getElementById('file-import').addEventListener('change', window.uploadSettings);
+    document.getElementById('btn-capture').addEventListener('click', window.captureImage);
+    document.getElementById('btn-randomize').addEventListener('click', window.randomizeSettings);
+
+    // MODAL LOGIC
+    const modal = document.getElementById('help-modal');
+    const openBtn = document.getElementById('btn-help');
+    const closeBtn = document.getElementById('btn-close-modal');
+
+    const openModal = () => { modal.style.display = 'flex'; };
+    const closeModal = () => { modal.style.display = 'none'; };
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+    
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    // INIT
+    createEnvironment();
+    createLights();
+    updateDiamond();
+    renderer.toneMappingExposure = state.exposure;
+
+    // RENDER LOOP
+    let lastTime = performance.now();
+    let frames = 0;
+    const animate = () => {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+      frames++;
+      const now = performance.now();
+      if (now - lastTime >= 1000) {
+        frames = 0;
+        lastTime = now;
+      }
+    };
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = canvas.clientWidth / canvas.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    });
+
+    // ═══════════════════════════════════════════════════════════════
+    // UI BINDINGS
+    // ═══════════════════════════════════════════════════════════════
+
+    const ratioShapes = ['Oval', 'Marquise', 'Pear', 'Emerald', 'Baguette'];
+    const ratioCtrl = document.getElementById('ratio-ctrl');
+
+    document.getElementById('cut').addEventListener('change', (e) => {
+      state.cut = e.target.value;
+      ratioCtrl.style.display = ratioShapes.includes(state.cut) ? 'block' : 'none';
+      updateDiamond();
+    });
+
+    const bind = (id, prop, decimals, callback) => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      
+      el.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state[prop] = val;
+        updateValue(id, val, decimals);
+        if (callback) callback(val);
+      });
+      updateValue(id, state[prop], decimals);
+    };
+
+    // Shape & Geo
+    bind('geom-detail', 'geomDetail', 0, updateDiamond);
+    bind('ratio', 'ratio', 2, updateDiamond);
+    // Carat binding kept for internal logic update even if control is hidden
+    // but simplified to just updateDiamond call if needed elsewhere
+    // bind('carat', 'carat', 2, (v) => { updateDiamond(); }); 
+
+    bind('table', 'table', 0, (v) => { state.table = v / 100; updateDiamond(); });
+    bind('depth', 'depth', 1, (v) => { state.depth = v / 100; updateDiamond(); });
+    bind('crown', 'crown', 1, updateDiamond);
+    bind('pavilion', 'pavilion', 1, updateDiamond);
+    bind('girdle', 'girdle', 1, (v) => { state.girdle = v / 100; updateDiamond(); });
+
+    // Physics
+    bind('ior', 'ior', 3, updateDiamond);
+    bind('dispersion', 'dispersion', 3, updateDiamond);
+    bind('transmission', 'transmission', 2, updateDiamond);
+    bind('thickness', 'thickness', 1, updateDiamond);
+    bind('atten-dist', 'attenDist', 1, updateDiamond);
+    bind('roughness', 'roughness', 2, updateDiamond);
+    bind('clearcoat', 'clearcoat', 2, updateDiamond);
+    bind('reflectivity', 'reflectivity', 2, updateDiamond);
+    bind('specular', 'specular', 1, updateDiamond);
+    bind('sheen', 'sheen', 2, updateDiamond);
+    bind('emissive', 'emissive', 2, updateDiamond);
+    bind('iridescence', 'iridescence', 2, updateDiamond);
+    bind('irid-ior', 'iridIOR', 3, updateDiamond);
+
+    // Color
+    const bindColor = (id, prop) => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.addEventListener('input', (e) => {
+        state[prop] = e.target.value;
+        updateDiamond();
+      });
+      el.value = state[prop];
+    };
+    bindColor('body-color', 'bodyColor');
+    bindColor('atten-color', 'attenColor');
+    bindColor('emissive-color', 'emissiveColor');
+    bindColor('sheen-color', 'sheenColor');
+    bindColor('specular-color', 'specularColor');
+
+    document.querySelectorAll('.color-swatch').forEach(el => {
+      el.addEventListener('click', () => {
+        const color = el.dataset.color;
+        state.bodyColor = color;
+        document.getElementById('body-color').value = color;
+        updateDiamond();
+      });
+    });
+
+    // Inclusions
+    document.getElementById('clarity-grade').addEventListener('change', (e) => {
+      state.clarityGrade = e.target.value;
+      const gradeMap = { FL: 0, IF: 0, VVS1: 3, VVS2: 8, VS1: 15, VS2: 25, SI1: 40, SI2: 80, I1: 120, I2: 150, I3: 200 };
+      state.inclCount = gradeMap[e.target.value] || 25;
+      document.getElementById('incl-count').value = state.inclCount;
+      updateValue('incl-count', state.inclCount, 0);
+      updateDiamond();
+    });
+
+    bind('incl-count', 'inclCount', 0, updateDiamond);
+    bind('incl-size', 'inclSize', 4, updateDiamond);
+    bind('incl-opacity', 'inclOpacity', 1, updateDiamond);
+    bind('incl-spread', 'inclSpread', 2, updateDiamond);
+
+    // Environment
+    bind('light-intensity', 'lightIntensity', 1, createLights);
+    bind('ambient', 'ambientIntensity', 1, createLights);
+    bind('env-map', 'envMapIntensity', 1, updateDiamond);
+    bind('light-temp', 'lightTemp', 0, createLights);
+    bind('light-height', 'lightHeight', 0, createLights);
+    bind('env-count', 'envCount', 0, createEnvironment);
+    bind('env-size', 'envSize', 2, createEnvironment);
+    bind('exposure', 'exposure', 1, (v) => { renderer.toneMappingExposure = v; });
+
+    bind('rot-speed', 'rotSpeed', 2, (v) => { controls.autoRotateSpeed = v; });
+
+    // Toggles
+    const setupToggle = (ids, values, callback) => {
+      ids.forEach((id, i) => {
+        document.getElementById(id).addEventListener('click', () => {
+          ids.forEach(otherId => document.getElementById(otherId).classList.remove('active'));
+          document.getElementById(id).classList.add('active');
+          callback(values[i]);
+        });
+      });
+    };
+
+    setupToggle(['incl-off', 'incl-on'], [false, true], (v) => { state.showInclusions = v; updateDiamond(); });
+    setupToggle(['incl-type-crystal', 'incl-type-carbon'], ['crystal', 'carbon'], (v) => { state.inclType = v; updateDiamond(); });
+    setupToggle(['rotate-off', 'rotate-on'], [false, true], (v) => { state.autoRotate = v; controls.autoRotate = v; });
+    setupToggle(['flat-on', 'flat-off'], [true, false], (v) => { state.flatShading = v; updateDiamond(); });
+    setupToggle(['shadow-off', 'shadow-on'], [false, true], (v) => { 
+        lights.forEach(l => { if(l.castShadow !== undefined) l.castShadow = v; });
+    });
+    setupToggle(['aa-off', 'aa-on'], [false, true], (v) => { 
+      console.log("AA toggle requires reload");
+    });
+    setupToggle(['pr-1', 'pr-2'], [1, 2], (v) => { renderer.setPixelRatio(v); });
+    
+    // Background toggle removed - no need to wire up
+
+    ratioCtrl.style.display = 'none';
+  </script>
+</body>
+</html>
